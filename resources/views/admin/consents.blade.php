@@ -1,0 +1,302 @@
+@extends('layouts.app', ['title' => 'Admin Consents', 'showConsentBanner' => false])
+
+@section('content')
+<style>
+    .status-badge {
+        padding: 6px 12px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 700;
+        display: inline-block;
+    }
+
+    .status-accepted {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .status-declined {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .admin-page {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 32px 20px 60px;
+    }
+
+    .admin-header {
+        background: linear-gradient(135deg, #0f172a, #1d4ed8);
+        color: white;
+        border-radius: 22px;
+        padding: 28px 32px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        box-shadow: 0 18px 40px rgba(15, 23, 42, 0.18);
+    }
+
+    .admin-title {
+        margin: 0;
+        font-size: 30px;
+        font-weight: 800;
+    }
+
+    .admin-subtitle {
+        margin-top: 6px;
+        color: #dbeafe;
+        font-size: 14px;
+    }
+
+    .logout-btn {
+        background: white;
+        color: #1d4ed8;
+        border: none;
+        border-radius: 12px;
+        padding: 12px 22px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 18px;
+        margin: 24px 0;
+    }
+
+    .summary-card {
+        background: white;
+        border-radius: 18px;
+        padding: 22px;
+        box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+        border: 1px solid #e5e7eb;
+    }
+
+    .summary-label {
+        color: #64748b;
+        font-size: 14px;
+        margin-bottom: 8px;
+    }
+
+    .summary-value {
+        color: #0f172a;
+        font-size: 28px;
+        font-weight: 800;
+    }
+
+    .content-card {
+        background: white;
+        border-radius: 22px;
+        padding: 28px;
+        box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+        border: 1px solid #e5e7eb;
+    }
+
+    .section-title {
+        margin: 0;
+        font-size: 26px;
+        color: #0f172a;
+    }
+
+    .section-desc {
+        margin: 8px 0 22px;
+        color: #64748b;
+    }
+
+    .table-wrap {
+        overflow-x: auto;
+        border-radius: 16px;
+        border: 1px solid #e5e7eb;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        background: white;
+    }
+
+    thead {
+        background: #f8fafc;
+    }
+
+    th {
+        text-align: left;
+        padding: 16px;
+        font-size: 13px;
+        text-transform: uppercase;
+        letter-spacing: .04em;
+        color: #475569;
+        border-bottom: 1px solid #e5e7eb;
+        white-space: nowrap;
+    }
+
+    td {
+        padding: 16px;
+        border-bottom: 1px solid #f1f5f9;
+        color: #0f172a;
+        vertical-align: top;
+        font-size: 14px;
+    }
+
+    tbody tr:hover {
+        background: #f8fafc;
+    }
+
+    .id-badge {
+        background: #eff6ff;
+        color: #1d4ed8;
+        padding: 6px 10px;
+        border-radius: 999px;
+        font-weight: 700;
+        display: inline-block;
+    }
+
+    .guid-text {
+        font-family: monospace;
+        font-size: 13px;
+        color: #334155;
+        word-break: break-all;
+    }
+
+    .version-badge {
+        background: #dcfce7;
+        color: #166534;
+        padding: 6px 10px;
+        border-radius: 999px;
+        font-weight: 700;
+        display: inline-block;
+    }
+
+    .user-agent {
+        color: #475569;
+        max-width: 360px;
+        line-height: 1.5;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 34px;
+        color: #64748b;
+    }
+
+    .pagination {
+        margin-top: 22px;
+    }
+
+    @media (max-width: 768px) {
+        .admin-header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .summary-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .content-card {
+            padding: 20px;
+        }
+    }
+</style>
+
+@php
+$latestConsent = $consents->first();
+@endphp
+
+<div class="admin-page">
+    <div class="admin-header">
+        <div>
+            <h1 class="admin-title">Consent Admin Portal</h1>
+            <div class="admin-subtitle">
+                Logged in as {{ session('admin_name') }}
+            </div>
+        </div>
+
+        <form method="POST" action="{{ route('admin.logout') }}">
+            @csrf
+            <button class="logout-btn" type="submit">Logout</button>
+        </form>
+    </div>
+
+    <div class="summary-grid">
+        <div class="summary-card">
+            <div class="summary-label">Total Submitted Consents</div>
+            <div class="summary-value">{{ $consents->total() }}</div>
+        </div>
+
+    </div>
+
+    <div class="content-card">
+        <h2 class="section-title">Submitted Consents</h2>
+        <p class="section-desc">
+            This page shows submitted consent stored in the database.
+        </p>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>No.</th>
+                        <th>GUID</th>
+                        <th>Status</th>
+                        <th>Consented At</th>
+                        <th>Expires At</th>
+                        <th>Cookie Duration</th>
+                        <th>IP Address</th>
+                        <th>User Agent</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @forelse ($consents as $index => $consent)
+                    <tr>
+                        <td>
+                            <span class="id-badge">
+                                {{ ($consents->firstItem() ?? 1) + $index }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="guid-text">{{ $consent->guid }}</span>
+                        </td>
+                        <td>
+                            <span class="status-badge 
+                                {{ $consent->status === 'accepted' ? 'status-accepted' : 'status-declined' }}">
+                                {{ ucfirst($consent->status) }}
+                            </span>
+                        </td>
+                        <td>
+                            {{ $consent->consented_at?->format('Y-m-d H:i:s') ?? '-' }}
+                        </td>
+                        <td>
+                            {{ $consent->expires_at ? \Carbon\Carbon::parse($consent->expires_at)->format('Y-m-d H:i:s') : '-' }}
+                        </td>
+                        <td>{{ $consent->cookie_duration ?? '-' }}</td>
+                        <td>{{ $consent->ip_address ?? '-' }}</td>
+
+                        <td>
+                            <div class="user-agent">
+                                {{ \Illuminate\Support\Str::limit($consent->user_agent, 80) }}
+                            </div>
+                        </td>
+                    </tr>
+                    @empty
+                    <tr>
+                        <td colspan="6" class="empty-state">
+                            No accepted consents yet.
+                        </td>
+                    </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+
+        <div class="pagination">
+            {{ $consents->links() }}
+        </div>
+    </div>
+</div>
+@endsection
