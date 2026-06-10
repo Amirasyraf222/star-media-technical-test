@@ -9,3 +9,7 @@
 
 - Flow :
     1. Serve `http://127.0.0.1:8000/` to test 
+
+## Admin Access :
+- Username = `admin` 
+- Password = `admin123` 

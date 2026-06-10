@@ -22,6 +22,8 @@ class ConsentController extends Controller
             Consent::create([
                 'guid' => $guid,
                 'status' => 'accepted',
+                'performance_cookies' => $request->boolean('performance_cookies'),
+                'marketing_cookies' => $request->boolean('marketing_cookies'),
                 'consented_at' => $consentedAt,
                 'ip_address' => $request->ip(),
                 'user_agent' => (string) $request->userAgent(),
@@ -65,6 +67,8 @@ class ConsentController extends Controller
         Consent::create([
             'guid' => $guid,
             'status' => 'declined',
+            'performance_cookies' => false,
+            'marketing_cookies' => false,
             'consented_at' => $consentedAt,
             'ip_address' => $request->ip(),
             'user_agent' => (string) $request->userAgent(),

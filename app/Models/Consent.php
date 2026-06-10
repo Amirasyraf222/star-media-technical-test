@@ -14,7 +14,9 @@ class Consent extends Model
         'ip_address',
         'user_agent',
         'expires_at',
-        'cookie_duration'
+        'cookie_duration',
+        'performance_cookies',
+        'marketing_cookies',
     ];
 
     protected $casts = [

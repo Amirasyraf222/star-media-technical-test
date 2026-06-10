@@ -154,11 +154,20 @@
         display: inline-block;
     }
 
+    .guid-cell {
+        min-width: 220px;
+        max-width: 260px;
+    }
+
     .guid-text {
         font-family: monospace;
         font-size: 13px;
         color: #334155;
-        word-break: break-all;
+        overflow-wrap: anywhere;
+        word-break: normal;
+        white-space: normal;
+        line-height: 1.5;
+        display: inline-block;
     }
 
     .version-badge {
@@ -182,8 +191,41 @@
         color: #64748b;
     }
 
-    .pagination {
+    .custom-pagination {
         margin-top: 22px;
+        font-size: 14px;
+        color: #334155;
+    }
+
+    .pagination-links {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .pagination-links a {
+        color: #1d4ed8;
+        text-decoration: none;
+        font-weight: 700;
+    }
+
+    .pagination-links a:hover {
+        text-decoration: underline;
+    }
+
+    .disabled-link {
+        color: #94a3b8;
+        font-weight: 700;
+    }
+
+    .page-info {
+        color: #475569;
+    }
+
+    .result-info {
+        margin-top: 8px;
+        color: #64748b;
     }
 
     @media (max-width: 768px) {
@@ -194,6 +236,20 @@
 
         .summary-grid {
             grid-template-columns: 1fr;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        table {
+            min-width: 900px;
+        }
+
+        .guid-cell {
+            min-width: 230px;
+            max-width: 260px;
         }
 
         .content-card {
@@ -214,11 +270,11 @@ $latestConsent = $consents->first();
                 Logged in as {{ session('admin_name') }}
             </div>
         </div>
-
+        <!-- 
         <form method="POST" action="{{ route('admin.logout') }}">
             @csrf
             <button class="logout-btn" type="submit">Logout</button>
-        </form>
+        </form> -->
     </div>
 
     <div class="summary-grid">
@@ -245,6 +301,8 @@ $latestConsent = $consents->first();
                         <th>Consented At</th>
                         <th>Expires At</th>
                         <th>Cookie Duration</th>
+                        <th>Performance Cookies</th>
+                        <th>Marketing Cookies</th>
                         <th>IP Address</th>
                         <th>User Agent</th>
                     </tr>
@@ -259,7 +317,7 @@ $latestConsent = $consents->first();
                             </span>
                         </td>
 
-                        <td>
+                        <td class="guid-cell">
                             <span class="guid-text">{{ $consent->guid }}</span>
                         </td>
                         <td>
@@ -275,8 +333,20 @@ $latestConsent = $consents->first();
                             {{ $consent->expires_at ? \Carbon\Carbon::parse($consent->expires_at)->format('Y-m-d H:i:s') : '-' }}
                         </td>
                         <td>{{ $consent->cookie_duration ?? '-' }}</td>
-                        <td>{{ $consent->ip_address ?? '-' }}</td>
 
+                        <td>
+                            <span class="status-badge {{ $consent->performance_cookies ? 'status-accepted' : 'status-declined' }}">
+                                {{ $consent->performance_cookies ? 'Yes' : 'No' }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="status-badge {{ $consent->marketing_cookies ? 'status-accepted' : 'status-declined' }}">
+                                {{ $consent->marketing_cookies ? 'Yes' : 'No' }}
+                            </span>
+                        </td>
+
+                        <td>{{ $consent->ip_address ?? '-' }}</td>
                         <td>
                             <div class="user-agent">
                                 {{ \Illuminate\Support\Str::limit($consent->user_agent, 80) }}
@@ -285,7 +355,7 @@ $latestConsent = $consents->first();
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="6" class="empty-state">
+                        <td colspan="10" class="empty-state">
                             No accepted consents yet.
                         </td>
                     </tr>
@@ -294,8 +364,28 @@ $latestConsent = $consents->first();
             </table>
         </div>
 
-        <div class="pagination">
-            {{ $consents->links() }}
+        <div class="custom-pagination">
+            <div class="pagination-links">
+                @if ($consents->onFirstPage())
+                <span class="disabled-link">Previous</span>
+                @else
+                <a href="{{ $consents->previousPageUrl() }}">Previous</a>
+                @endif
+
+                <span class="page-info">
+                    Page {{ $consents->currentPage() }} of {{ $consents->lastPage() }}
+                </span>
+
+                @if ($consents->hasMorePages())
+                <a href="{{ $consents->nextPageUrl() }}">Next</a>
+                @else
+                <span class="disabled-link">Next</span>
+                @endif
+            </div>
+
+            <div class="result-info">
+                Showing {{ $consents->firstItem() }} to {{ $consents->lastItem() }} of {{ $consents->total() }} results
+            </div>
         </div>
     </div>
 </div>
